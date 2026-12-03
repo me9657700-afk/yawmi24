@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>يومي ٢٤ — تتبّع أهدافك اليومية</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f0f6;--surface:#fff;--ink:#12263a;--muted:#5b6f82;--line:#cfdbe6;--accent:#2f5bea;--done:#14946a;--done-bg:#d9f3e8;--track:#d5e0ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b29;--surface:#172637;--ink:#e6eef6;--muted:#93a7ba;--line:#2a3d52;--accent:#7b9cff;--done:#3fd09b;--done-bg:#15392f;--track:#243649;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b29;--surface:#172637;--ink:#e6eef6;--muted:#93a7ba;--line:#2a3d52;--accent:#7b9cff;--done:#3fd09b;--done-bg:#15392f;--track:#243649;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;line-height:1.6}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.1rem;margin:0 0 14px;font-weight:700;color:var(--muted)}
+.hero{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.hero-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.big{font-size:clamp(3.5rem,14vw,6rem);font-weight:700;line-height:1;letter-spacing:-.02em}
+.big small{font-size:.4em;color:var(--muted);margin-inline-start:4px}
+.count{font-size:1.15rem;font-weight:500;color:var(--muted)}
+.count b{color:var(--ink)}
+.bar{height:16px;background:var(--track);border-radius:99px;margin:16px 0 12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .45s ease,background .3s}
+.bar i.hi{background:var(--done)}
+.msg{margin:0;font-size:1.05rem;font-weight:500}
+section{margin-top:22px}
+h2{font-size:1.15rem;margin:0 0 10px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.goal-row{display:grid;grid-template-columns:1fr 92px 40px;gap:8px;margin-bottom:8px}
+input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+input:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root:not([data-theme="light"]) .btn.primary{color:#0b1624}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.hours{color:var(--muted);font-size:.95rem;margin-inline-start:auto}
+.hours.warn{color:#c0392b;font-weight:500}
+.day{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:84px 1fr 64px;gap:12px;align-items:center}
+.day.full{border-color:var(--done)}
+.dname{font-weight:700;font-size:1.05rem}
+.cells{display:flex;flex-wrap:wrap;gap:8px}
+.cell{font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:6px 10px;min-height:46px;transition:background .2s,border-color .2s}
+.cell .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center;color:transparent;font-weight:700;font-size:15px;flex:none}
+.cell .t{font-size:.9rem;line-height:1.25;text-align:start}
+.cell .t em{display:block;font-style:normal;color:var(--muted);font-size:.8rem}
+.cell[aria-pressed="true"]{background:var(--done-bg);border-color:var(--done)}
+.cell[aria-pressed="true"] .box{background:var(--done);border-color:var(--done);color:#fff}
+.dpct{font-weight:700;font-size:1.25rem;text-align:center}
+.empty{color:var(--muted);padding:10px}
+@media (max-width:620px){.day{grid-template-columns:1fr auto}.cells{grid-column:1/-1;order:3}.goal-row{grid-template-columns:1fr 80px 40px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>يومي ٢٤ — أرقام التزامك الحقيقية</h1>
+
+<div class="hero" aria-live="polite">
+  <div class="hero-top">
+    <div class="big"><span id="wp">0</span><small>%</small></div>
+    <div class="count"><b id="wd">0</b> / <span id="wt">0</span> هدف</div>
+  </div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><i id="fill"></i></div>
+  <p class="msg" id="msg"></p>
+</div>
+
+<section>
+  <h2>أهدافك اليومية</h2>
+  <div class="panel">
+    <div id="goals"></div>
+    <div class="tools">
+      <button class="btn primary" id="add" type="button">إضافة هدف</button>
+      <button class="btn" id="reset" type="button">بدء أسبوع جديد</button>
+      <span class="hours" id="hours"></span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>جدول الأسبوع</h2>
+  <div id="days"></div>
+</section>
+</main>
+
+<script>
+const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
+const KEY="yawmi24";
+let state={goals:[
+ {id:1,name:"شغل",h:9},{id:2,name:"نوم",h:7},{id:3,name:"تمرين",h:2},
+ {id:4,name:"مذاكرة وتطوير",h:3},{id:5,name:"وقت حر",h:3}],done:{},next:6};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.goals))state=s}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const $=id=>document.getElementById(id);
+const hl=h=>h==2?"ساعتان":h==1?"ساعة":h+" ساعات";
+
+function renderManager(){
+  const box=$("goals");box.innerHTML="";
+  if(!state.goals.length)box.innerHTML='<div class="empty">لا توجد أهداف. أضف هدفك الأول.</div>';
+  state.goals.forEach(g=>{
+    const r=document.createElement("div");r.className="goal-row";
+    r.innerHTML='<input type="text" aria-label="اسم الهدف" maxlength="30"><input type="number" min="0" max="24" step="0.5" aria-label="عدد الساعات"><button class="btn" type="button" aria-label="حذف الهدف">✕</button>';
+    const [n,h,d]=r.children;n.value=g.name;h.value=g.h;
+    n.oninput=()=>{g.name=n.value;update(false)};
+    h.oninput=()=>{g.h=Math.max(0,Math.min(24,parseFloat(h.value)||0));update(false)};
+    d.onclick=()=>{state.goals=state.goals.filter(x=>x.id!==g.id);
+      Object.keys(state.done).forEach(k=>{if(k.split("-")[1]==g.id)delete state.done[k]});
+      renderManager();update(false)};
+    box.appendChild(r);
+  });
+}
+
+function dayStats(i){
+  const t=state.goals.length;
+  const d=state.goals.filter(g=>state.done[i+"-"+g.id]).length;
+  return{d,t,p:t?Math.round(d/t*100):0};
+}
+
+function renderDays(){
+  const box=$("days");box.innerHTML="";
+  DAYS.forEach((nm,i)=>{
+    const s=dayStats(i);
+    const row=document.createElement("div");row.className="day"+(s.t&&s.d===s.t?" full":"");
+    row.innerHTML='<div class="dname">'+nm+'</div><div class="cells"></div><div class="dpct">'+s.p+'%</div>';
+    const cells=row.querySelector(".cells");
+    state.goals.forEach(g=>{
+      const k=i+"-"+g.id,on=!!state.done[k];
+      const b=document.createElement("button");b.type="button";b.className="cell";
+      b.setAttribute("aria-pressed",on);
+      b.innerHTML='<span class="box">✓</span><span class="t"></span>';
+      const t=b.querySelector(".t");t.textContent=g.name||"هدف";
+      const em=document.createElement("em");em.textContent=hl(g.h);t.appendChild(em);
+      b.onclick=()=>{if(state.done[k])delete state.done[k];else state.done[k]=1;update(false)};
+      cells.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+}
+
+function renderStats(){
+  const t=state.goals.length*7;
+  let d=0;for(let i=0;i<7;i++)d+=dayStats(i).d;
+  const p=t?Math.round(d/t*100):0;
+  $("wp").textContent=p;$("wd").textContent=d;$("wt").textContent=t;
+  $("fill").style.width=p+"%";$("fill").className=p>=85?"hi":"";
+  $("bar").setAttribute("aria-valuenow",p);
+  $("msg").textContent=p>=85?"تهانينا! التزامك هذا الأسبوع استثنائي، حافظ على هذا المستوى.":
+    p>=50?"أحسنت! تجاوزت النصف، أنت على الطريق الصحيح.":
+    p>0?"بداية جيدة. كل مربع تنجزه يقرّبك من هدفك.":"ابدأ بأول مربع اليوم، والباقي يأتي بعده.";
+  const sum=state.goals.reduce((a,g)=>a+(+g.h||0),0);
+  const hh=$("hours");hh.textContent="مجموع الساعات: "+sum+" من 24";
+  hh.className="hours"+(sum>24?" warn":"");
+}
+
+function update(full){if(full)renderManager();renderDays();renderStats();save()}
+
+$("add").onclick=()=>{state.goals.push({id:state.next++,name:"هدف جديد",h:1});renderManager();update(false);
+  const ins=$("goals").querySelectorAll('input[type="text"]');const l=ins[ins.length-1];if(l){l.focus();l.select()}};
+$("reset").onclick=()=>{if(confirm("هل تريد مسح كل العلامات وبدء أسبوع جديد؟")){state.done={};update(false)}};
+update(true);
+</script>
+</body>
+</html>
