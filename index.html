@@ -2,8 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>يومي ٢٤ — تتبّع أهدافك اليومية</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f5bea">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><title>yawmi</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#e9f0f6;--surface:#fff;--ink:#12263a;--muted:#5b6f82;--line:#cfdbe6;--accent:#2f5bea;--done:#14946a;--done-bg:#d9f3e8;--track:#d5e0ea;
@@ -159,6 +160,7 @@ $("add").onclick=()=>{state.goals.push({id:state.next++,name:"هدف جديد",h
   const ins=$("goals").querySelectorAll('input[type="text"]');const l=ins[ins.length-1];if(l){l.focus();l.select()}};
 $("reset").onclick=()=>{if(confirm("هل تريد مسح كل العلامات وبدء أسبوع جديد؟")){state.done={};update(false)}};
 update(true);
+  if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 </script>
 </body>
 </html>
